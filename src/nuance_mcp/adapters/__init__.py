@@ -20,7 +20,6 @@ adapters can be installed without touching this package.
 from __future__ import annotations
 
 import importlib
-from typing import Type
 
 from ..core.adapter import MicroscopeAdapter
 
@@ -34,7 +33,7 @@ _BUILTIN = {
 }
 
 
-def load_adapter(name: str) -> Type[MicroscopeAdapter]:
+def load_adapter(name: str) -> type[MicroscopeAdapter]:
     """Resolve an adapter name to its class. Lazy import on demand."""
 
     try:
@@ -45,7 +44,7 @@ def load_adapter(name: str) -> Type[MicroscopeAdapter]:
         for ep in eps:
             if ep.name == name:
                 return ep.load()
-    except Exception:
+    except Exception:  # noqa: BLE001, S110 - a broken third-party plugin must not hide the built-ins
         pass
 
     if name not in _BUILTIN:

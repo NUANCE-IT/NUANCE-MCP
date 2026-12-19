@@ -25,12 +25,13 @@ Run:
 """
 
 from __future__ import annotations
+
 import argparse
 import asyncio
 import os
 import sys
 
-from _common import make_server, banner
+from _common import banner, make_server
 
 
 def _parse() -> argparse.Namespace:

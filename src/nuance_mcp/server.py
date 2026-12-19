@@ -19,14 +19,11 @@ and starts the chosen MCP transport.
 
 from __future__ import annotations
 
-from typing import Optional
-
 from fastmcp import FastMCP
 
-from .core import register_skills, MicroscopeAdapter
-from .tools import register_tools
 from .adapters import load_adapter
-
+from .core import MicroscopeAdapter, register_skills
+from .tools import register_tools
 
 INSTRUCTIONS_TEMPLATE = """\
 NUANCE-MCP — vendor-agnostic LLM control of multimodal electron microscopy.
@@ -42,7 +39,7 @@ Capabilities declared by this adapter:
 
 def build_server(
     adapter_name: str = "simulator",
-    adapter_kwargs: Optional[dict] = None,
+    adapter_kwargs: dict | None = None,
 ) -> FastMCP:
     """Instantiate the adapter, register tools + skills, return the server."""
 
@@ -70,7 +67,7 @@ def run_server(
     transport: str = "stdio",
     host: str = "127.0.0.1",
     port: int = 8000,
-    adapter_kwargs: Optional[dict] = None,
+    adapter_kwargs: dict | None = None,
 ) -> None:
     mcp = build_server(adapter_name, adapter_kwargs)
     if transport == "stdio":

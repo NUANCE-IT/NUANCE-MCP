@@ -15,8 +15,9 @@ adapter itself, surfaced as part of its diagnostics payload.
 """
 
 from __future__ import annotations
+
+from collections.abc import Iterable
 from enum import Enum
-from typing import Iterable
 
 
 class Capability(str, Enum):
@@ -61,7 +62,7 @@ class Capability(str, Enum):
     WORKSPACE = "workspace"
 
     @classmethod
-    def from_strings(cls, names: Iterable[str]) -> "frozenset[Capability]":
+    def from_strings(cls, names: Iterable[str]) -> frozenset[Capability]:
         out = set()
         for n in names:
             try:

@@ -15,15 +15,14 @@ NumPy version.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
 from .adapter import (
+    ImageReturn,
     MicroscopeAdapter,
     MicroscopeState,
-    ImageReturn,
     SpectrumReturn,
 )
 from .capabilities import Capability
@@ -80,7 +79,7 @@ class SimulatorAdapter(MicroscopeAdapter):
         super().__init__()
         self._rng = np.random.default_rng(seed)
         self._col = _SimulatedColumn()
-        self._front: Optional[ImageReturn] = None
+        self._front: ImageReturn | None = None
         self._workspace: list[ImageReturn] = []
         self._jobs = JobRegistry()
 

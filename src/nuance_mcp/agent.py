@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import os
 
-
 # ---------------------------------------------------------------------------
 # Lazy imports & dependency guard
 # ---------------------------------------------------------------------------
@@ -187,8 +186,9 @@ async def _server_to_langchain_tools(server, *, verbose: bool) -> list:
     the server lives in the same Python process. Tool argument schemas
     are taken from FastMCP's already-built Pydantic models.
     """
-    from langchain_core.tools import StructuredTool
     import json
+
+    from langchain_core.tools import StructuredTool
 
     raw_tools = await server._list_tools()  # FastMCP returns list[Tool]
     wrapped: list = []
@@ -200,7 +200,7 @@ async def _server_to_langchain_tools(server, *, verbose: bool) -> list:
         # FastMCP attaches the input schema as a pydantic model under
         # tool.parameters; we build a thin async wrapper that forwards
         # kwargs to server.call_tool.
-        async def _call(__tool_name=name, **kwargs):
+        async def _call(__tool_name=name, /, **kwargs):
             if verbose:
                 print(f"  → {__tool_name}({kwargs})")
             payload = kwargs.get("payload", kwargs if kwargs else None)
@@ -209,7 +209,7 @@ async def _server_to_langchain_tools(server, *, verbose: bool) -> list:
             text = result.content[0].text
             try:
                 return json.loads(text)
-            except Exception:
+            except ValueError:
                 return text
 
         wrapped.append(

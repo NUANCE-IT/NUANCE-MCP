@@ -7,27 +7,27 @@
 __version__ = "0.2.0"
 
 from .core import (
+    Capability,
+    CapabilityUnavailable,
+    ImageReturn,
     MicroscopeAdapter,
     MicroscopeState,
-    ImageReturn,
-    SpectrumReturn,
-    CapabilityUnavailable,
-    Capability,
     SimulatorAdapter,
+    SpectrumReturn,
     register_skills,
 )
 from .server import build_server, run_server
 
 __all__ = [
-    "__version__",
+    "Capability",
+    "CapabilityUnavailable",
+    "ImageReturn",
     "MicroscopeAdapter",
     "MicroscopeState",
-    "ImageReturn",
-    "SpectrumReturn",
-    "CapabilityUnavailable",
-    "Capability",
     "SimulatorAdapter",
-    "register_skills",
+    "SpectrumReturn",
+    "__version__",
     "build_server",
+    "register_skills",
     "run_server",
 ]

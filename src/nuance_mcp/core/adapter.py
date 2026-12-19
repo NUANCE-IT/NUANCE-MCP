@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Terms of use: See LICENSE and TERMS_OF_USE.md for permitted use, disclaimers, and limitations.
 
-"""The vendor-agnostic :class:`MicroscopeAdapter` contract.
+r"""The vendor-agnostic :class:`MicroscopeAdapter` contract.
 
 This module defines the *only* surface that the schema, lifecycle, skill, and
 simulator layers depend on. A vendor backend is a Python class that:
@@ -30,12 +30,11 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 
 from .capabilities import Capability
-
 
 # -----------------------------------------------------------------------------
 # Lightweight value objects (not Pydantic — those live in schemas.py)
@@ -48,22 +47,22 @@ class MicroscopeState:
 
     vendor: str
     model: str
-    high_tension_kV: Optional[float] = None
-    mode: Optional[str] = None  # "TEM" | "STEM" | "DIFFRACTION" | ...
-    magnification: Optional[float] = None
-    spot_size: Optional[int] = None
-    brightness: Optional[float] = None
-    focus_um: Optional[float] = None
-    stage_x_um: Optional[float] = None
-    stage_y_um: Optional[float] = None
-    stage_z_um: Optional[float] = None
-    stage_alpha_deg: Optional[float] = None
-    stage_beta_deg: Optional[float] = None
-    beam_shift_x: Optional[float] = None
-    beam_shift_y: Optional[float] = None
-    beam_tilt_x: Optional[float] = None
-    beam_tilt_y: Optional[float] = None
-    illumination_mode: Optional[str] = None
+    high_tension_kV: float | None = None
+    mode: str | None = None  # "TEM" | "STEM" | "DIFFRACTION" | ...
+    magnification: float | None = None
+    spot_size: int | None = None
+    brightness: float | None = None
+    focus_um: float | None = None
+    stage_x_um: float | None = None
+    stage_y_um: float | None = None
+    stage_z_um: float | None = None
+    stage_alpha_deg: float | None = None
+    stage_beta_deg: float | None = None
+    beam_shift_x: float | None = None
+    beam_shift_y: float | None = None
+    beam_tilt_x: float | None = None
+    beam_tilt_y: float | None = None
+    illumination_mode: str | None = None
     detector_state: dict[str, Any] = field(default_factory=dict)
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -74,9 +73,9 @@ class ImageReturn:
 
     data: np.ndarray
     name: str
-    pixel_size_nm: Optional[float] = None
+    pixel_size_nm: float | None = None
     pixel_unit: str = "nm"
-    exposure_s: Optional[float] = None
+    exposure_s: float | None = None
     tags: dict[str, Any] = field(default_factory=dict)
 
 
@@ -87,8 +86,8 @@ class SpectrumReturn:
     counts: np.ndarray  # shape (N,)
     energy_eV: np.ndarray  # shape (N,) — calibrated x-axis
     name: str
-    exposure_s: Optional[float] = None
-    dispersion_eV_per_ch: Optional[float] = None
+    exposure_s: float | None = None
+    dispersion_eV_per_ch: float | None = None
     tags: dict[str, Any] = field(default_factory=dict)
 
 
@@ -171,7 +170,7 @@ class MicroscopeAdapter(ABC):
     # Acquisition
     # ==================================================================
     def acquire_tem(
-        self, exposure_s: float, binning: int, processing: int, roi: Optional[list[int]]
+        self, exposure_s: float, binning: int, processing: int, roi: list[int] | None
     ) -> ImageReturn:
         self._require(Capability.TEM)
         raise CapabilityUnavailable("acquire_tem not implemented")
@@ -192,8 +191,8 @@ class MicroscopeAdapter(ABC):
         scan_x: int,
         scan_y: int,
         dwell_us: float,
-        camera_length_mm: Optional[float],
-        convergence_mrad: Optional[float],
+        camera_length_mm: float | None,
+        convergence_mrad: float | None,
     ) -> ImageReturn:
         self._require(Capability.FOURD_STEM)
         raise CapabilityUnavailable("acquire_4d_stem not implemented")
@@ -210,7 +209,7 @@ class MicroscopeAdapter(ABC):
         raise CapabilityUnavailable("acquire_eels not implemented")
 
     def acquire_diffraction(
-        self, exposure_s: float, camera_length_mm: Optional[float], binning: int
+        self, exposure_s: float, camera_length_mm: float | None, binning: int
     ) -> ImageReturn:
         self._require(Capability.DIFFRACTION)
         raise CapabilityUnavailable("acquire_diffraction not implemented")

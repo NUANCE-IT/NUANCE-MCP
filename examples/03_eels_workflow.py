@@ -14,8 +14,10 @@ Run:
 """
 
 from __future__ import annotations
+
 import asyncio
-from _common import parse_args, make_server, call, banner, kv
+
+from _common import banner, call, kv, make_server, parse_args
 
 
 async def main():

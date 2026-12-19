@@ -22,12 +22,12 @@ typically fall back to :class:`SimulatorAdapter` in that case.
 from __future__ import annotations
 
 import os
-from typing import Optional, Any
+from typing import Any
 
 from ...core.adapter import (
+    ImageReturn,
     MicroscopeAdapter,
     MicroscopeState,
-    ImageReturn,
     SpectrumReturn,
 )
 from ...core.capabilities import Capability
@@ -75,7 +75,7 @@ class GatanGMSAdapter(MicroscopeAdapter):
         self,
         *,
         mode: str = "bridge",
-        endpoint: Optional[str] = None,
+        endpoint: str | None = None,
         timeout_ms: int = 5000,
     ) -> None:
         super().__init__()
@@ -95,7 +95,7 @@ class GatanGMSAdapter(MicroscopeAdapter):
         if self._mode == "bridge":
             import zmq  # local import
 
-            ctx = zmq.Context.instance()
+            ctx: zmq.Context = zmq.Context.instance()
             self._sock = ctx.socket(zmq.REQ)
             self._sock.setsockopt(zmq.SNDTIMEO, self._timeout_ms)
             self._sock.setsockopt(zmq.RCVTIMEO, self._timeout_ms)
@@ -103,7 +103,7 @@ class GatanGMSAdapter(MicroscopeAdapter):
             self._zmq = zmq
             self._call("hello", {"client": "nuance-mcp"})
         elif self._mode == "direct":
-            import DigitalMicrograph as DM  # noqa: F401 — local
+            import DigitalMicrograph as DM
 
             self._dm = DM
         else:
@@ -297,6 +297,7 @@ class GatanGMSAdapter(MicroscopeAdapter):
 def _result_to_image(r: dict) -> ImageReturn:
     """Convert the bridge's image dict back into an :class:`ImageReturn`."""
     import base64
+
     import numpy as np
 
     if "data_b64" in r:
@@ -316,6 +317,7 @@ def _result_to_image(r: dict) -> ImageReturn:
 
 def _result_to_spectrum(r: dict) -> SpectrumReturn:
     import base64
+
     import numpy as np
 
     if "counts_b64" in r:

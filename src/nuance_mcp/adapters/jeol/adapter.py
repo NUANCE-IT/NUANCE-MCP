@@ -20,14 +20,16 @@ from __future__ import annotations
 
 import importlib
 import os
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
-from typing import Any, Optional, Tuple, List, Dict, Callable
 
 from ...core.adapter import (
+    CapabilityUnavailable,
+    ImageReturn,
     MicroscopeAdapter,
     MicroscopeState,
-    ImageReturn,
-    CapabilityUnavailable,
 )
 from ...core.capabilities import Capability
 
@@ -128,7 +130,7 @@ class JEOLAdapter(MicroscopeAdapter):
         try:
             importlib.import_module("PyJEM.TEM3")
             return "online"
-        except Exception:
+        except Exception:  # noqa: BLE001 - any PyJEM import failure means offline
             return "offline"
 
     # ------------------------------------------------------------------
@@ -166,21 +168,27 @@ class JEOLAdapter(MicroscopeAdapter):
                 "bits": 16,
             }
             from ...tools import _image_to_dict
-            return _image_to_dict(ImageReturn(
-                data=arr,
-                name="JEOL_TEM",
-                pixel_size_nm=0.068 if _mode_idx == 0 else 0.052,  # TEM vs STEM
-                exposure_s=1.0,
-                tags={**info, "binning": cam.GetBinning()},
-            ))
+
+            return _image_to_dict(
+                ImageReturn(
+                    data=arr,
+                    name="JEOL_TEM",
+                    pixel_size_nm=0.068 if _mode_idx == 0 else 0.052,  # TEM vs STEM
+                    exposure_s=1.0,
+                    tags={**info, "binning": cam.GetBinning()},
+                )
+            )
         from ...tools import _image_to_dict
-        return _image_to_dict(ImageReturn(
-            data=np.zeros((1024, 1024, 4), dtype=np.uint32),
-            name="JEOL_TEM",
-            pixel_size_nm=None,
-            exposure_s=0.0,
-            tags={},
-        ))
+
+        return _image_to_dict(
+            ImageReturn(
+                data=np.zeros((1024, 1024, 4), dtype=np.uint32),
+                name="JEOL_TEM",
+                pixel_size_nm=None,
+                exposure_s=0.0,
+                tags={},
+            )
+        )
 
     # ------------------------------------------------------------------
     # Stage / Optics
@@ -219,12 +227,12 @@ class JEOLAdapter(MicroscopeAdapter):
         """Set illumination mode: 'parallel' or 'convergent'."""
         return {"illumination_mode": mode}
 
-    def set_aperture(self, name: str, diameter_um: Optional[float] = None):
+    def set_aperture(self, name: str, diameter_um: float | None = None):
         """Open an aperture by name."""
         self._lens.Open(name)
         return {"aperture": name, "open": True}
 
-    def get_aperture(self, name: str) -> Optional[float]:
+    def get_aperture(self, name: str) -> float | None:
         """Get diameter of an aperture."""
         return self._lens.GetDiameter(name)
 
@@ -247,11 +255,11 @@ class JEOLAdapter(MicroscopeAdapter):
         """Set IASC for a lens assembly (lens: 'c1', 'c2', etc.)."""
         return {"lens": lens, "iasc": iasc}
 
-    def get_lens_iasc(self, lens: str) -> Optional[float]:
+    def get_lens_iasc(self, lens: str) -> float | None:
         """Get IASC for a lens assembly."""
         return None
 
-    def get_spot_size(self) -> Optional[int]:
+    def get_spot_size(self) -> int | None:
         """Get current spot size."""
         return int(self._eos.GetSpotSize())
 
@@ -370,13 +378,13 @@ class JEOLAdapter(MicroscopeAdapter):
             mn, mx = img.min(), img.max()
             if mx > mn:
                 img = (img - mn) / (mx - mn) * 255
-        
+
         return ImageReturn(
             data=img.astype(np.uint8),
             name="filtered",
             pixel_size_nm=1.0,
             exposure_s=1.0,
-            tags={}
+            tags={},
         )
 
     def compute_radial_profile(self, **kwargs) -> dict:
@@ -395,15 +403,20 @@ class JEOLAdapter(MicroscopeAdapter):
             mask = (distances >= r_inner) & (distances < r_outer)
             if np.any(mask):
                 ring_intensity = float(np.mean(img[mask]))
-        spectrum = np.array([ring_intensity for _ in range(num_rings)], dtype=np.float32)
+        spectrum = np.array(
+            [ring_intensity for _ in range(num_rings)], dtype=np.float32
+        )
         return {
             "name": "radial_profile",
             "n_channels": int(spectrum.size),
             "exposure_s": 0.0,
             "dispersion_eV_per_ch": 1.0,
             "energy_range_eV": [0.0, float(num_rings)],
-            "statistics": {"max": float(spectrum.max()), "mean": float(spectrum.mean())},
-            "tags": {}
+            "statistics": {
+                "max": float(spectrum.max()),
+                "mean": float(spectrum.mean()),
+            },
+            "tags": {},
         }
 
     def compute_max_fft(self, **kwargs) -> ImageReturn:
@@ -416,7 +429,7 @@ class JEOLAdapter(MicroscopeAdapter):
             name="fft",
             pixel_size_nm=1.0,
             exposure_s=1.0,
-            tags={}
+            tags={},
         )
 
     def run_4dstem_analysis(self, **kwargs) -> dict:
@@ -435,16 +448,15 @@ class JEOLAdapter(MicroscopeAdapter):
     # ------------------------------------------------------------------
     # Live Jobs
     # ------------------------------------------------------------------
-    def get_live_jobs(self) -> List[Dict[str, Any]]:
+    def get_live_jobs(self) -> list[dict[str, Any]]:
         """Return a list of live jobs running on the microscope."""
         return []
 
-    def set_live_jobs(self, jobs: List[Dict[str, Any]]):
+    def set_live_jobs(self, jobs: list[dict[str, Any]]):
         """Set live jobs to run."""
-        pass
 
     def create_background_task(
-        self, callback: Optional[Callable], args: Tuple, name: str
+        self, callback: Callable | None, args: tuple, name: str
     ) -> int:
         """Create a background task."""
         return 1  # placeholder
@@ -457,6 +469,6 @@ class JEOLAdapter(MicroscopeAdapter):
         """Run a background task."""
         return True
 
-    def get_task_status(self, id) -> Dict[str, Any]:
+    def get_task_status(self, id) -> dict[str, Any]:
         """Get task status."""
         return {"id": id, "status": "completed"}

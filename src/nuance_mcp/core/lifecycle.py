@@ -23,7 +23,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 
 class JobState(str, Enum):
@@ -42,7 +42,7 @@ class JobRecord:
     iterations: int = 0
     started_at: float = field(default_factory=time.time)
     last_update: float = field(default_factory=time.time)
-    error: Optional[str] = None
+    error: str | None = None
     latest: Any = None  # latest derived payload
     history: list[Any] = field(default_factory=list)
     params: dict[str, Any] = field(default_factory=dict)
