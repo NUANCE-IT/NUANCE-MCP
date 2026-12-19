@@ -33,7 +33,13 @@ def main(argv: list[str] | None = None) -> None:
         "--mode", default=None, help="Adapter-specific mode (e.g. JEOL online/offline)."
     )
 
+    serve.add_argument(
+        "--twins", default=None,
+        help="Mount digital-twin simulators: 'all' or a comma list of temview, semview, afmview, fibview.",
+    )
+
     sub.add_parser("list-adapters", help="List available adapter names.")
+    sub.add_parser("twins", help="List the digital-twin simulators and whether they can start here.")
 
     p.add_argument("--version", action="version", version=f"nuance-mcp {__version__}")
     args = p.parse_args(argv)
@@ -41,6 +47,12 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd == "list-adapters":
         for name in available_adapters():
             print(name)
+        return
+
+    if args.cmd == "twins":
+        from .twins import describe
+
+        print(describe())
         return
 
     if args.cmd == "serve":
@@ -52,6 +64,7 @@ def main(argv: list[str] | None = None) -> None:
             f"│ nuance-mcp v{__version__}\n"
             f"│ adapter   : {args.adapter}\n"
             f"│ transport : {args.transport}\n"
+            f"│ twins     : {args.twins or '(none)'}\n"
             f"└────────────────────────────────────────────"
         )
         print(banner, file=sys.stderr, flush=True)
@@ -61,4 +74,5 @@ def main(argv: list[str] | None = None) -> None:
             host=args.host,
             port=args.port,
             adapter_kwargs=kw,
+            twins=args.twins,
         )

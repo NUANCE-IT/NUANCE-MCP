@@ -61,6 +61,25 @@ You can run our built-in simulator with Ollama without touching a real microscop
 NUANCE_SIMULATE=1 python -m nuance_mcp.cli --agent --model qwen2.5:7b
 ```
 
+## Digital Twins
+
+NUANCE-MCP can mount the simulators of the TEM-view family next to the microscope adapter, so one MCP endpoint answers for an instrument and for its digital twin:
+
+| Twin | Simulates | Tools on this server |
+| --- | --- | --- |
+| [TEM-view](https://github.com/Advanced-EM/TEM-view) | TEM/STEM imaging, diffraction, spectroscopy | `temview_simulate`, `temview_footprint`, … |
+| [SEM-view](https://github.com/Advanced-EM/SEM-view) | SEM imaging, EBSD, TKD, EDS, CL | `semview_twin`, `semview_simulate`, … |
+| [AFM-view](https://github.com/Advanced-EM/AFM-view) | AFM and scanned-probe modes | `afmview_twin`, `afmview_simulate`, … |
+| [FIB-view](https://github.com/Advanced-EM/FIB-view) | FIB milling, deposition, lamella, cryo-FIB | `fibview_mill`, `fibview_cryo_lamella`, … |
+
+```bash
+nuance-mcp twins                                   # which twins can start on this machine
+nuance-mcp serve --adapter simulator --twins all   # DMSimulator plus every available twin
+nuance-mcp serve --adapter jeol --twins temview    # a live column and its twin, side by side
+```
+
+Each twin is a Node MCP server in its own checkout (Node.js 20 or later; run `npm install` in its `tools/<name>-mcp` folder). Checkouts are found next to this repository or under `$NUANCE_TWINS_DIR`; `$NUANCE_TWIN_SEMVIEW` (and so on) points at one directly. The twins never reach hardware. Their browser-exhibit sockets open on a free port, so an exhibit someone has open is not disturbed. [CharacterizationReady](https://huggingface.co/datasets/rmsreis/characterization-ready-assets) uses this route to run facility training protocols on the twins before a session goes to an instrument.
+
 ## Supported Hardware Adapters
 
 NUANCE-MCP solves the vendor fragmentation problem by providing a universal protocol that drops down into vendor-specific adapters:
