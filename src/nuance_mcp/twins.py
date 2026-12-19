@@ -1,3 +1,7 @@
+# Copyright © 2026 by Northwestern University. All Rights Reserved.
+# SPDX-License-Identifier: MIT
+# Terms of use: See LICENSE and TERMS_OF_USE.md for permitted use, disclaimers, and limitations.
+
 """Digital-twin simulators mounted into the NUANCE-MCP server.
 
 TEM-view, SEM-view, AFM-view and FIB-view are physics-based simulators and digital twins of the same family. Each ships
