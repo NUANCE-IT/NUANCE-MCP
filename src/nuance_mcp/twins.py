@@ -25,9 +25,13 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+
+# Preload that stops a twin when NUANCE-MCP exits (see twin_guard.mjs).
+GUARD = Path(__file__).with_name("twin_guard.mjs")
 
 
 @dataclass(frozen=True)
@@ -142,8 +146,12 @@ def resolve(spec: str | None) -> list[str]:
     return names
 
 
-def mount_twins(mcp, names: list[str]) -> list[str]:
-    """Mount each twin's MCP server into ``mcp`` under its namespace. Returns the mounted names."""
+def mount_twins(mcp, names: list[str], transports: list | None = None) -> list[str]:
+    """Mount each twin's MCP server into ``mcp`` under its namespace. Returns the mounted names.
+
+    Each transport is appended to ``transports`` so the caller can stop the twin
+    processes with :func:`close_twins` when the server shuts down.
+    """
     from fastmcp.client.transports import StdioTransport
     from fastmcp.server import create_proxy
 
@@ -154,10 +162,38 @@ def mount_twins(mcp, names: list[str]) -> list[str]:
         env.setdefault(f"{twin.env}_PORT", "0")  # free port for the exhibit socket
         env.setdefault(f"{twin.env}_OUT", str(out_root / n))
         transport = StdioTransport(
-            command="node", args=["server.mjs"], env=env, cwd=str(d), keep_alive=True
+            command="node",
+            args=["--import", GUARD.as_uri(), "server.mjs"],
+            env=env,
+            cwd=str(d),
+            keep_alive=True,
         )
+        if transports is not None:
+            transports.append(transport)
         mcp.mount(create_proxy(transport, name=n), namespace=n)
     return names
+
+
+async def close_twins(transports: list, timeout_s: float = 10.0) -> None:
+    """Stop the twin processes.
+
+    The twin servers keep running after their stdin closes (the exhibit socket
+    keeps Node alive), so they must be closed explicitly or they outlive this
+    server. Closing a transport closes stdin, then terminates the process tree.
+    """
+    import anyio
+
+    async def close(transport) -> None:
+        with anyio.move_on_after(timeout_s):
+            try:
+                await transport.close()
+            except Exception as exc:  # noqa: BLE001 - shutdown must reach every twin
+                print(f"[nuance-mcp] closing twin failed: {exc}", file=sys.stderr)
+
+    async with anyio.create_task_group() as tg:
+        for transport in transports:
+            tg.start_soon(close, transport)
+    transports.clear()
 
 
 def describe() -> str:

@@ -15,6 +15,8 @@ format is loosely based on [Keep a Changelog]; releases follow
   servers of TEM-view, SEM-view, AFM-view and FIB-view as FastMCP proxies, each under its own prefix
   (`semview_twin`, `fibview_mill`, …), next to the adapter's tools. `nuance-mcp twins` reports which twins can start.
   New module `nuance_mcp.twins`; tests in `tests/test_twins.py` (skipped where a twin's checkout is missing).
+  Twin processes stop with the server, also when it crashes or is killed: the server closes them on shutdown, and
+  a preload (`twin_guard.mjs`) ends a twin once its stdin closes, since the twin servers otherwise keep running.
 - The server reports the package version in its MCP `serverInfo`.
 
 ## 0.2.0 — May 2026
