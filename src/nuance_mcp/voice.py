@@ -38,8 +38,6 @@ import tempfile
 import time
 import wave
 from pathlib import Path
-from typing import Optional
-
 
 # ---------------------------------------------------------------------------
 # Defaults
@@ -171,7 +169,7 @@ def remove_temp_audio_file(path: Path) -> None:
     """Best-effort cleanup of a recording WAV file."""
     try:
         Path(path).unlink(missing_ok=True)
-    except Exception:
+    except OSError:
         pass
 
 
@@ -204,7 +202,7 @@ class LocalWhisperTranscriber:
         self,
         model_name: str = DEFAULT_WHISPER_MODEL,
         device: str = DEFAULT_WHISPER_DEVICE,
-        language: Optional[str] = DEFAULT_WHISPER_LANGUAGE,
+        language: str | None = DEFAULT_WHISPER_LANGUAGE,
         compute_type: str = "int8",
     ) -> None:
         _require_whisper_extras()

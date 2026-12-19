@@ -14,10 +14,8 @@ execution and is independent of the underlying vendor.
 """
 
 from __future__ import annotations
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -30,7 +28,7 @@ class _StrictModel(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
 
-def _validate_roi(v: Optional[list[int]]) -> Optional[list[int]]:
+def _validate_roi(v: list[int] | None) -> list[int] | None:
     if v is None:
         return None
     if len(v) != 4:
@@ -60,7 +58,7 @@ class AcquireTEMInput(_StrictModel):
     exposure_s: float = Field(default=1.0, ge=0.001, le=60.0)
     binning: int = Field(default=1, ge=1, le=8)
     processing: int = Field(default=3, ge=1, le=3)
-    roi: Optional[list[int]] = Field(default=None)
+    roi: list[int] | None = Field(default=None)
 
     @field_validator("roi")
     @classmethod
@@ -80,8 +78,8 @@ class Acquire4DSTEMInput(_StrictModel):
     scan_x: int = Field(default=64, ge=8, le=512)
     scan_y: int = Field(default=64, ge=8, le=512)
     dwell_us: float = Field(default=1000.0, ge=100.0, le=100_000.0)
-    camera_length_mm: Optional[float] = Field(default=None, ge=20.0, le=2000.0)
-    convergence_mrad: Optional[float] = Field(default=None, ge=0.1, le=50.0)
+    camera_length_mm: float | None = Field(default=None, ge=20.0, le=2000.0)
+    convergence_mrad: float | None = Field(default=None, ge=0.1, le=50.0)
 
 
 class AcquireEELSInput(_StrictModel):
@@ -94,7 +92,7 @@ class AcquireEELSInput(_StrictModel):
 
 class AcquireDiffractionInput(_StrictModel):
     exposure_s: float = Field(default=0.5, ge=0.001, le=60.0)
-    camera_length_mm: Optional[float] = Field(default=None, ge=20.0, le=2000.0)
+    camera_length_mm: float | None = Field(default=None, ge=20.0, le=2000.0)
     binning: int = Field(default=1, ge=1, le=8)
 
 
@@ -104,30 +102,30 @@ class AcquireDiffractionInput(_StrictModel):
 
 
 class SetStageInput(_StrictModel):
-    x_um: Optional[float] = Field(default=None, ge=-5000.0, le=5000.0)
-    y_um: Optional[float] = Field(default=None, ge=-5000.0, le=5000.0)
-    z_um: Optional[float] = Field(default=None, ge=-500.0, le=500.0)
-    alpha_deg: Optional[float] = Field(default=None, ge=-80.0, le=80.0)
-    beta_deg: Optional[float] = Field(default=None, ge=-30.0, le=30.0)
+    x_um: float | None = Field(default=None, ge=-5000.0, le=5000.0)
+    y_um: float | None = Field(default=None, ge=-5000.0, le=5000.0)
+    z_um: float | None = Field(default=None, ge=-500.0, le=500.0)
+    alpha_deg: float | None = Field(default=None, ge=-80.0, le=80.0)
+    beta_deg: float | None = Field(default=None, ge=-30.0, le=30.0)
 
 
 class SetBeamInput(_StrictModel):
-    spot_size: Optional[int] = Field(default=None, ge=1, le=11)
-    focus_um: Optional[float] = Field(default=None)
-    shift_x: Optional[float] = Field(default=None)
-    shift_y: Optional[float] = Field(default=None)
-    tilt_x: Optional[float] = Field(default=None)
-    tilt_y: Optional[float] = Field(default=None)
-    obj_stig_x: Optional[float] = Field(default=None)
-    obj_stig_y: Optional[float] = Field(default=None)
+    spot_size: int | None = Field(default=None, ge=1, le=11)
+    focus_um: float | None = Field(default=None)
+    shift_x: float | None = Field(default=None)
+    shift_y: float | None = Field(default=None)
+    tilt_x: float | None = Field(default=None)
+    tilt_y: float | None = Field(default=None)
+    obj_stig_x: float | None = Field(default=None)
+    obj_stig_y: float | None = Field(default=None)
 
 
 class SetDetectorInput(_StrictModel):
-    insert_camera: Optional[bool] = Field(default=None)
-    target_temp_c: Optional[float] = Field(default=None, ge=-60.0, le=30.0)
-    haadf_enabled: Optional[bool] = Field(default=None)
-    bf_enabled: Optional[bool] = Field(default=None)
-    abf_enabled: Optional[bool] = Field(default=None)
+    insert_camera: bool | None = Field(default=None)
+    target_temp_c: float | None = Field(default=None, ge=-60.0, le=30.0)
+    haadf_enabled: bool | None = Field(default=None)
+    bf_enabled: bool | None = Field(default=None)
+    abf_enabled: bool | None = Field(default=None)
 
 
 class SetMagnificationInput(_StrictModel):
@@ -163,7 +161,7 @@ class TiltSeriesInput(_StrictModel):
     step_deg: float = Field(default=2.0, ge=0.5, le=10.0)
     exposure_s: float = Field(default=1.0, ge=0.001, le=60.0)
     binning: int = Field(default=2, ge=1, le=8)
-    save_dir: Optional[str] = Field(default=None)
+    save_dir: str | None = Field(default=None)
 
 
 # ---------------------------------------------------------------------------
@@ -172,7 +170,7 @@ class TiltSeriesInput(_StrictModel):
 
 
 class ImageFilterInput(_StrictModel):
-    roi: Optional[list[int]] = Field(default=None)
+    roi: list[int] | None = Field(default=None)
     median_size: int = Field(default=0, ge=0, le=21)
     gaussian_sigma: float = Field(default=0.0, ge=0.0, le=20.0)
     output_name: str = Field(default="Filtered_Image")
@@ -186,7 +184,7 @@ class ImageFilterInput(_StrictModel):
 
 class RadialProfileInput(_StrictModel):
     mode: str = Field(default="fft")
-    roi: Optional[list[int]] = Field(default=None)
+    roi: list[int] | None = Field(default=None)
     binning: int = Field(default=1, ge=1, le=16)
     mask_center_lines: bool = Field(default=True)
     mask_percent: float = Field(default=5.0, ge=0.0, le=50.0)
@@ -200,7 +198,7 @@ class RadialProfileInput(_StrictModel):
 
 
 class MaxFFTInput(_StrictModel):
-    roi: Optional[list[int]] = Field(default=None)
+    roi: list[int] | None = Field(default=None)
     fft_size: int = Field(default=256, ge=32, le=1024)
     spacing: int = Field(default=256, ge=1, le=1024)
     log_scale: bool = Field(default=True)
@@ -238,9 +236,9 @@ LIVE_JOB_TYPES = (
 class StartLiveProcessingJobInput(_StrictModel):
     job_type: str = Field(description="One of: " + " | ".join(LIVE_JOB_TYPES))
     poll_interval_s: float = Field(default=0.5, ge=0.05, le=60.0)
-    roi: Optional[list[int]] = Field(default=None)
+    roi: list[int] | None = Field(default=None)
     show_result: bool = Field(default=False)
-    output_name: Optional[str] = Field(default=None)
+    output_name: str | None = Field(default=None)
     history_length: int = Field(default=200, ge=8, le=2000)
     # job-type-specific knobs are accepted but enforced inside the adapter
     profile_mode: str = Field(default="fft")

@@ -22,9 +22,11 @@ Run:
 """
 
 from __future__ import annotations
+
 import argparse
 import asyncio
-from _common import make_server, call, banner, kv
+
+from _common import banner, call, kv, make_server
 
 
 def _parse() -> argparse.Namespace:

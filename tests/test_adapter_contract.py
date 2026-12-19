@@ -14,17 +14,16 @@ from __future__ import annotations
 
 import pytest
 
-from nuance_mcp.core import (
-    MicroscopeAdapter,
-    SimulatorAdapter,
-    Capability,
-    CapabilityUnavailable,
-)
 from nuance_mcp.adapters import (
     available_adapters,
     load_adapter,
 )
-
+from nuance_mcp.core import (
+    Capability,
+    CapabilityUnavailable,
+    MicroscopeAdapter,
+    SimulatorAdapter,
+)
 
 # ---------------------------------------------------------------------------
 # Properties of the ABC

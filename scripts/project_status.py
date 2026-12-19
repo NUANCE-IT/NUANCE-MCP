@@ -1,8 +1,8 @@
+#!/usr/bin/env python3
 # Copyright © 2026 by Northwestern University. All Rights Reserved.
 # SPDX-License-Identifier: MIT
 # Terms of use: See LICENSE and TERMS_OF_USE.md for permitted use, disclaimers, and limitations.
 
-#!/usr/bin/env python3
 """Live project-status probe for NUANCE MCP.
 
 Used by the ``/goals`` Claude Code slash command, but also runnable on its
@@ -40,14 +40,19 @@ def _version() -> str:
     try:
         m = re.search(r'__version__\s*=\s*"([^"]+)"', init.read_text())
         return m.group(1) if m else "unknown"
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return f"error: {exc}"
 
 
 def _git() -> dict:
     def run(*args: str) -> str:
         return subprocess.run(
-            ["git", *args], cwd=REPO, capture_output=True, text=True, timeout=10
+            ["git", *args],
+            check=False,
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            timeout=10,
         ).stdout.strip()
 
     try:
@@ -63,7 +68,7 @@ def _git() -> dict:
             "uncommitted": [ln.strip() for ln in dirty[:12]],
             "last_commit": last,
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -104,7 +109,7 @@ def _server_inventory() -> dict:
             }
 
         return asyncio.run(_gather())
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -114,6 +119,7 @@ def _tests() -> dict:
     try:
         proc = subprocess.run(
             [sys.executable, "-m", "pytest", "-q", "--no-header"],
+            check=False,
             cwd=REPO,
             capture_output=True,
             text=True,
@@ -135,7 +141,7 @@ def _tests() -> dict:
         return {"error": "pytest not installed"}
     except subprocess.TimeoutExpired:
         return {"error": "pytest timed out"}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -147,7 +153,7 @@ def _assets() -> dict:
     for p in (REPO / "src").rglob("*.py"):
         try:
             src_lines += len(p.read_text(errors="ignore").splitlines())
-        except Exception:  # noqa: BLE001
+        except OSError:
             pass
     return {
         "example_scripts": count("examples/*.py"),

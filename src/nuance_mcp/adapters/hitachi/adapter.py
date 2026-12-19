@@ -13,7 +13,7 @@ the implementation lands.
 
 from __future__ import annotations
 
-from ...core.adapter import MicroscopeAdapter, MicroscopeState, CapabilityUnavailable
+from ...core.adapter import CapabilityUnavailable, MicroscopeAdapter, MicroscopeState
 from ...core.capabilities import Capability
 
 

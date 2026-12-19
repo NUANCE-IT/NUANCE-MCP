@@ -72,3 +72,26 @@ hitachi   = "nuance_mcp.adapters.hitachi:HitachiAdapter"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+# The GMS bridge turns any exception from DigitalMicrograph into an error reply
+# for the caller, and the examples and scripts report failures and carry on.
+"src/nuance_mcp/adapters/gatan/bridge.py" = ["BLE001"]
+"examples/*" = ["BLE001"]
+"scripts/*" = ["BLE001"]
+
+[[tool.mypy.overrides]]
+# Vendor SDKs exist only on the microscope PCs; the voice and scipy packages
+# ship without type information.
+module = [
+    "gms",
+    "gms.*",
+    "DigitalMicrograph",
+    "PyJEM",
+    "PyJEM.*",
+    "sounddevice",
+    "faster_whisper",
+    "scipy",
+    "scipy.*",
+]
+ignore_missing_imports = true

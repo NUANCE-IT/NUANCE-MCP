@@ -30,10 +30,12 @@ nuance-mcp serve --adapter gatan --transport http --port 8000
 import asyncio, json
 from nuance_mcp import build_server
 
+
 async def main():
     server = build_server("simulator")
     res = await server.call_tool("get_microscope_state", {})
     print(json.loads(res.content[0].text))
+
 
 asyncio.run(main())
 ```
@@ -45,6 +47,7 @@ import asyncio
 from nuance_mcp.agent import run_agent
 from nuance_mcp import build_server
 
+
 async def main():
     server = build_server("gatan")
     answer = await run_agent(
@@ -53,6 +56,7 @@ async def main():
         model="qwen2.5:7b",
     )
     print(answer)
+
 
 asyncio.run(main())
 ```
@@ -64,8 +68,9 @@ Any MCP-compatible client (Claude.ai, Ollama through LangChain) can
 discover and invoke them by name:
 
 ```python
-prompt = await server.get_prompt("eels_survey",
-                                  {"material": "TiO2", "core_loss_eV": "456"})
+prompt = await server.get_prompt(
+    "eels_survey", {"material": "TiO2", "core_loss_eV": "456"}
+)
 ```
 
 Or, from Python directly:

@@ -48,6 +48,7 @@ Set the mode programmatically:
 
 ```python
 from nuance_mcp import build_server
+
 server = build_server("jeol", adapter_kwargs={"mode": "offline"})
 ```
 

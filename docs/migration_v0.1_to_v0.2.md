@@ -19,12 +19,14 @@ nuance-mcp serve --adapter gatan
 
 ```python
 # v0.1
-from gms_mcp.server import mcp                # GMS implicit
+from gms_mcp.server import mcp  # GMS implicit
+
 await mcp.call_tool("gms_acquire_tem_image", {"payload": {...}})
 
 # v0.2
 from nuance_mcp import build_server
-server = build_server("gatan")                 # explicit adapter
+
+server = build_server("gatan")  # explicit adapter
 await server.call_tool("acquire_tem_image", {"payload": {...}})
 ```
 
@@ -87,6 +89,7 @@ with:
 ```python
 # v0.2
 from nuance_mcp.adapters.gatan.bridge import start_bridge
+
 start_bridge()
 ```
 

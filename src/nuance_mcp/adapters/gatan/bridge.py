@@ -19,12 +19,12 @@ import base64
 import os
 import sys
 import time
-import zmq
-from typing import Any, Callable, Optional
-
-import numpy as np
+from collections.abc import Callable
+from typing import Any, ClassVar
 
 import gms
+import numpy as np
+import zmq
 from gms.dm import DM
 from gms.dmsource import ImageDataSource, SpecimenSource
 from gms.menlow import Menlow
@@ -43,13 +43,9 @@ JsonMessage = JsonDict
 class BridgeError(Exception):
     """Bridge-side error from GMS."""
 
-    pass
-
 
 class BridgeTimeout(Exception):
     """ZeroMQ send/recv timeout."""
-
-    pass
 
 
 class BridgeServer:
@@ -61,7 +57,7 @@ class BridgeServer:
     ZMQ_PREFIX = DEFAULT_ZMQ_PREFIX
 
     # GMS thread-pump entry; call this every ~100ms during long waits
-    do_events: Optional[Callable[[], None]] = None
+    do_events: Callable[[], None] | None = None
 
     # Environment for non-loopback binding
     bind_address = os.environ.get("NUANCE_MCP_BRIDGE_BIND")
@@ -85,7 +81,7 @@ class BridgeServer:
     # --------------------------------------------------------------------------
     # Capabilities
     # --------------------------------------------------------------------------
-    capabilities = [
+    capabilities: ClassVar[list[str]] = [
         "tem",
         "stem",
         "stem.haadf",
@@ -106,7 +102,7 @@ class BridgeServer:
 
     def __init__(self) -> None:
         self._open = False
-        self._stop_event: Optional[asyncio.Event] = None
+        self._stop_event: asyncio.Event | None = None
 
     # --------------------------------------------------------------------------
     # Lifecycle
@@ -133,10 +129,10 @@ class BridgeServer:
 
         import zmq
 
-        self.context = zmq.Context.instance()
+        self.context: zmq.Context = zmq.Context.instance()
         self.socket = self.context.socket(zmq.REP)
-        self.socket.setsockopt(zmq.RCVTIMEO, int(100 * 1000))  # 100ms recv timeout
-        self.socket.setsockopt(zmq.SNDTIMEO, int(100 * 1000))  # 100ms send timeout
+        self.socket.setsockopt(zmq.RCVTIMEO, 100 * 1000)  # 100ms recv timeout
+        self.socket.setsockopt(zmq.SNDTIMEO, 100 * 1000)  # 100ms send timeout
         self.socket.bind(endpoint)
 
     # --------------------------------------------------------------------------
@@ -148,7 +144,9 @@ class BridgeServer:
             try:
                 message = self.socket.recv_json()
                 response = await asyncio.get_event_loop().run_in_executor(
-                    None, self._handle_message, message  # type: ignore
+                    None,
+                    self._handle_message,
+                    message,  # type: ignore
                 )
                 self.socket.send_json(response)
             except zmq.Again:

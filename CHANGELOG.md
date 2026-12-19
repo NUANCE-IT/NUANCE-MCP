@@ -87,11 +87,13 @@ See `docs/migration_v0.1_to_v0.2.md`. The short version:
 ```python
 # v0.1 (gms_mcp)
 from gms_mcp.server import build_server
-server = build_server()                          # GMS implicit
+
+server = build_server()  # GMS implicit
 
 # v0.2 (nuance_mcp)
 from nuance_mcp import build_server
-server = build_server("gatan")                   # explicit adapter
+
+server = build_server("gatan")  # explicit adapter
 ```
 
 Tool names are renamed but legacy aliases keep older clients working.

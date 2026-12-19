@@ -38,10 +38,17 @@ From the FastMCP server side:
 
 ```python
 from nuance_mcp import build_server
+
 server = build_server("gatan")
-text = (await server.get_prompt("eels_survey",
-                                  {"material": "TiO2",
-                                   "core_loss_eV": "456"})).messages[0].content.text
+text = (
+    (
+        await server.get_prompt(
+            "eels_survey", {"material": "TiO2", "core_loss_eV": "456"}
+        )
+    )
+    .messages[0]
+    .content.text
+)
 ```
 
 In Claude.ai, skills appear in the prompt picker alongside other MCP
@@ -76,10 +83,8 @@ Skills are plain Python functions decorated with `@mcp.prompt`.
 To add one, edit `nuance_mcp/core/skills.py`:
 
 ```python
-@mcp.prompt(name="my_protocol",
-            description="One-sentence summary.")
-def my_protocol(material: str = "unknown",
-                target_kV: str = "200") -> str:
+@mcp.prompt(name="my_protocol", description="One-sentence summary.")
+def my_protocol(material: str = "unknown", target_kV: str = "200") -> str:
     return f"""You are running my custom protocol on {material}.
 
 Step 1 — Verify capabilities

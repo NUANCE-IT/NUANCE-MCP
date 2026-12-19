@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: MIT
 # Terms of use: See LICENSE and TERMS_OF_USE.md for permitted use, disclaimers, and limitations.
 
-import matplotlib.pyplot as plt
-import seaborn as sns
-import pandas as pd
-import numpy as np
 import os
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
 
 
 def generate_plot():
@@ -14,7 +15,7 @@ def generate_plot():
     sns.set_theme(style="whitegrid")
 
     # Create a figure with two subplots side-by-side
-    fig, (ax1, ax2) = plt.subplots(
+    _fig, (ax1, ax2) = plt.subplots(
         1, 2, figsize=(14, 6), gridspec_kw={"width_ratios": [1, 1.5]}
     )
 
@@ -23,7 +24,12 @@ def generate_plot():
     # ==========================================
 
     # Example data mirroring the attached image
-    categories = ["Hardware-\nIndependent", "Bridge\nProtocol", "Live-Job\nLifecycle", "Ollama\nIntegration"]
+    categories = [
+        "Hardware-\nIndependent",
+        "Bridge\nProtocol",
+        "Live-Job\nLifecycle",
+        "Ollama\nIntegration",
+    ]
     passes = [92, 13, 15, 12]  # Approximate values
     fails = [0, 0, 0, 3]  # Approximate values
 

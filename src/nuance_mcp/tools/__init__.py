@@ -24,35 +24,34 @@ import functools
 
 from fastmcp import FastMCP
 
+from ..core import Capability as Capability
 from ..core import (
-    MicroscopeAdapter,
     CapabilityUnavailable,
-    Capability as Capability,
+    MicroscopeAdapter,
 )
 from ..core.schemas import (
-    FrontImageInput,
-    AcquireTEMInput,
-    AcquireSTEMInput,
     Acquire4DSTEMInput,
-    AcquireEELSInput,
     AcquireDiffractionInput,
-    SetStageInput,
-    SetBeamInput,
-    SetDetectorInput,
-    SetMagnificationInput,
-    SetImageShiftInput,
-    SetBrightnessInput,
+    AcquireEELSInput,
+    AcquireSTEMInput,
+    AcquireTEMInput,
     ChangeFocusRelativeInput,
-    SetCondenserStigmationInput,
-    TiltSeriesInput,
+    FrontImageInput,
     ImageFilterInput,
-    RadialProfileInput,
+    LiveProcessingJobQuery,
     MaxFFTInput,
     MaxSpotMapInput,
+    RadialProfileInput,
+    SetBeamInput,
+    SetBrightnessInput,
+    SetCondenserStigmationInput,
+    SetDetectorInput,
+    SetImageShiftInput,
+    SetMagnificationInput,
+    SetStageInput,
     StartLiveProcessingJobInput,
-    LiveProcessingJobQuery,
+    TiltSeriesInput,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers

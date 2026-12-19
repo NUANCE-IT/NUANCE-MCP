@@ -1,8 +1,8 @@
+#!/usr/bin/env python3
 # Copyright © 2026 by Northwestern University. All Rights Reserved.
 # SPDX-License-Identifier: MIT
 # Terms of use: See LICENSE and TERMS_OF_USE.md for permitted use, disclaimers, and limitations.
 
-#!/usr/bin/env python3
 """Run real Ollama benchmarking to generate latency metrics for NUANCE-MCP.
 
 Requires [ollama] extra to be installed.
@@ -26,7 +26,7 @@ sys.path.insert(0, str(REPO / "src"))
 
 try:
     from nuance_mcp import build_server
-    from nuance_mcp.agent import run_agent, AgentDependencyError
+    from nuance_mcp.agent import AgentDependencyError, run_agent
 except ImportError as e:
     print(
         f"Error importing nuance_mcp: {e}\nDid you install the [ollama] extra?",
@@ -52,11 +52,12 @@ BENCHMARK_PROMPT = (
 )
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
+log = logging.getLogger("run_benchmarks")
 
 
 async def benchmark_model(server, model: str, runs: int) -> list[float]:
     latencies = []
-    logging.info(f"\n--- Benchmarking {model} ({runs} runs) ---")
+    log.info(f"\n--- Benchmarking {model} ({runs} runs) ---")
 
     for i in range(runs):
         start_t = time.perf_counter()
@@ -69,17 +70,17 @@ async def benchmark_model(server, model: str, runs: int) -> list[float]:
             end_t = time.perf_counter()
             duration = end_t - start_t
             latencies.append(duration)
-            logging.info(f"  Run {i + 1:02d}/{runs}: {duration:.2f} s")
-            logging.debug(f"  Agent reply: {reply[:60]}...")
+            log.info(f"  Run {i + 1:02d}/{runs}: {duration:.2f} s")
+            log.debug(f"  Agent reply: {reply[:60]}...")
         except Exception as e:
             end_t = time.perf_counter()
             duration = end_t - start_t
-            logging.error(
+            log.error(
                 f"  Run {i + 1:02d}/{runs}: FAILED after {duration:.2f} s. Error: {e}"
             )
             # If the model is not found in Ollama, we usually want to stop testing it
             if "pull" in str(e).lower() or "not found" in str(e).lower():
-                logging.error(
+                log.error(
                     f"  Aborting {model} because it is likely not pulled/installed locally."
                 )
                 break
@@ -111,7 +112,7 @@ async def main():
     args = parser.parse_args()
 
     # The simulator doesn't need physical hardware, so we can hammer it all day
-    logging.info("Starting simulator FastMCP server...")
+    log.info("Starting simulator FastMCP server...")
     server = build_server("simulator")
 
     results = {}
@@ -129,24 +130,24 @@ async def main():
             }
 
     except AgentDependencyError as e:
-        logging.error(f"Agent dependencies missing: {e}")
+        log.error(f"Agent dependencies missing: {e}")
         sys.exit(1)
     except KeyboardInterrupt:
-        logging.info("\nBenchmark interrupted by user.")
+        log.info("\nBenchmark interrupted by user.")
 
-    logging.info("\nBenchmark completed. Summary:")
+    log.info("\nBenchmark completed. Summary:")
     for m, d in results.items():
         mean_str = (
             f"{d['mean_latency']:.2f} s" if d["mean_latency"] is not None else "N/A"
         )
-        logging.info(
+        log.info(
             f"  {m:<20} {d['success_count']:>2d}/{d['total_runs']} successful, mean: {mean_str}"
         )
 
     output_path = Path(REPO / args.output)
     output_path.write_text(json.dumps(results, indent=2))
-    logging.info(f"\nSaved raw JSON results to {output_path}")
-    logging.info("You can now update the plot script to read from this JSON.")
+    log.info(f"\nSaved raw JSON results to {output_path}")
+    log.info("You can now update the plot script to read from this JSON.")
 
 
 if __name__ == "__main__":

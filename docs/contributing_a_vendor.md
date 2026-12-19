@@ -49,14 +49,21 @@ class ThermoAdapter(MicroscopeAdapter):
     model = "Velox / iSciter"
     bridge_required = False
     is_thread_safe = False
-    capabilities = frozenset({
-        Capability.TEM, Capability.STEM, Capability.EELS,
-        Capability.EDS, Capability.DIFFRACTION,
-        Capability.STAGE, Capability.OPTICS,
-    })
+    capabilities = frozenset(
+        {
+            Capability.TEM,
+            Capability.STEM,
+            Capability.EELS,
+            Capability.EDS,
+            Capability.DIFFRACTION,
+            Capability.STAGE,
+            Capability.OPTICS,
+        }
+    )
 
     def open(self) -> None:
-        import velox    # vendor SDK
+        import velox  # vendor SDK
+
         self._svc = velox.connect()
 
     def close(self) -> None:
@@ -65,9 +72,13 @@ class ThermoAdapter(MicroscopeAdapter):
     def get_state(self) -> MicroscopeState:
         s = self._svc.column_state()
         return MicroscopeState(
-            vendor=self.vendor, model=self.model,
-            high_tension_kV=s.kv, mode=s.mode_name,
-            magnification=s.mag, stage_x_um=s.x, stage_y_um=s.y,
+            vendor=self.vendor,
+            model=self.model,
+            high_tension_kV=s.kv,
+            mode=s.mode_name,
+            magnification=s.mag,
+            stage_x_um=s.x,
+            stage_y_um=s.y,
             stage_alpha_deg=s.alpha,
         )
 
@@ -75,8 +86,7 @@ class ThermoAdapter(MicroscopeAdapter):
         img = self._svc.last_image()
         return {"name": img.name, "shape": list(img.shape)}
 
-    def acquire_tem(self, exposure_s, binning, processing, roi):
-        ...
+    def acquire_tem(self, exposure_s, binning, processing, roi): ...
 ```
 
 Drop this into a separate PyPI package, declare the entry point, and

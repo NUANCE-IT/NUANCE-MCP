@@ -69,7 +69,7 @@ authorisation; those layers are the deployer's responsibility.
 For tools that change instrument state, the canonical pattern is:
 
 ```python
-proposed = parse_intent(user_message)   # turn natural language into args
+proposed = parse_intent(user_message)  # turn natural language into args
 assert isinstance(proposed, dict)
 
 # Human confirmation gate
@@ -77,8 +77,7 @@ if not operator_approves(proposed):
     return "Move declined; no hardware call issued."
 
 # Dispatch through the validated tool
-result = await server.call_tool("set_stage_position",
-                                  {"payload": proposed})
+result = await server.call_tool("set_stage_position", {"payload": proposed})
 ```
 
 This pattern is shown explicitly in

@@ -51,6 +51,7 @@ In the GMS Python console (or via `File → Open Script…` then Execute):
 
 ```python
 from nuance_mcp.adapters.gatan.bridge import start_bridge
+
 start_bridge()
 ```
 
@@ -63,8 +64,10 @@ To expose the bridge to other machines on the facility VLAN:
 
 ```python
 import os
+
 os.environ["GMS_MCP_ZMQ_BIND"] = "tcp://10.0.5.42:5555"
 from nuance_mcp.adapters.gatan.bridge import start_bridge
+
 start_bridge()
 ```
 
@@ -88,8 +91,7 @@ from nuance_mcp import build_server
 
 server = build_server(
     "gatan",
-    adapter_kwargs={"endpoint": "tcp://microscope-pc:5555",
-                    "timeout_ms": 8000},
+    adapter_kwargs={"endpoint": "tcp://microscope-pc:5555", "timeout_ms": 8000},
 )
 ```
 
@@ -122,11 +124,12 @@ images using the rest of the GMS UI.
 import asyncio, json
 from nuance_mcp import build_server
 
+
 async def main():
-    server = build_server("gatan",
-                          adapter_kwargs={"mode": "bridge"})
+    server = build_server("gatan", adapter_kwargs={"mode": "bridge"})
     res = await server.call_tool("get_microscope_state", {})
     print(json.loads(res.content[0].text))
+
 
 asyncio.run(main())
 ```
